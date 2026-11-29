@@ -52,7 +52,7 @@ injects a small decoder script. Harmless and expected.
 
 Every file whose **name stays the same while its contents change** is set to
 `max-age=0, must-revalidate` in `_headers`: `index.html`, `support.js`,
-`widget.css`, `elise.svg`, `margot.svg`, `chime.wav`, `robots.txt`. A deploy therefore takes
+`chat.js`, `chat.css`, `claire.svg`, `elise.svg`, `margot.svg`, `chime.wav`, `robots.txt`. A deploy therefore takes
 effect immediately for everyone, and you never debug a change that already
 shipped.
 
@@ -100,18 +100,19 @@ The page is a Claude Design export (`index.html` + `support.js` + `uploads/`).
 A fresh export **does not contain the chatbot**, which is the entire point of the
 demo. These things are hand-made and must survive any re-export:
 
-1. **The Voiceflow block** — ~90 lines at the bottom of `index.html`, just before
-   `</body>`. Contains the widget embed (project `6a6ca35d0e67e8f338790c3b`) and
-   `lumiereNudge()`.
-2. **`widget.css`** — Lumière colors on the widget, plus the red "1" unread badge.
-   Loaded by absolute URL from the Voiceflow config, and injected into the
-   widget's shadow DOM. Targets Voiceflow's own class names (`.vfrc-*`), so page
-   redesigns can't collide with it.
-3. **`chime.wav`** — the notification sound, fetched by absolute URL.
-4. **`elise.svg`** and **`margot.svg`** — chat avatars. Nothing in this repo
-   references them; the **Voiceflow dashboard points at them by URL**. If they
-   stop being served at `/elise.svg` and `/margot.svg`, the avatars 404 and Elise
-   loses her face with no error anywhere.
+1. **The chat block** — four lines at the bottom of `index.html`, just before
+   `</body>`: a `<link>` to `chat.css` and a `<script defer>` for `chat.js`. Since
+   2026-11-29 the chat is Winter Growth Systems' own (Claire), in place of the
+   Voiceflow widget: `chat.js` builds the launcher, the panel and the nudge, and talks
+   to the team's `receptionist` Edge Function as persona `lumiere`. Nothing is
+   fetched until a visitor sends a message.
+2. **`chat.css`** — the widget's styles, all under `#lum-chat`, so page redesigns
+   can't collide with it. Green, not the brand gold, on anything with white text: white
+   on `#B8721E` is 3.8:1, under AA.
+3. **`chime.wav`** — the nudge's sound, fetched by absolute URL.
+4. **`claire.svg`** — the chat's avatar. `elise.svg` and `margot.svg` were the
+   Voiceflow avatars; nothing here uses them now, and they stay served so the old
+   Voiceflow project, until it is deleted, does not lose its faces.
 5. **`_headers`** — cache and security headers for Pages.
 6. **`<title>`** — Claude Design does not emit one. Without it the browser tab
    shows a bare URL, which looks unfinished in a demo.
@@ -146,7 +147,10 @@ be redone by hand every single time.
 ## After deploying, verify
 
 - Page loads on the `pages.dev` hash URL, then on the custom domain.
-- `/elise.svg`, `/margot.svg`, `/widget.css`, `/chime.wav` all return 200.
+- `/chat.js`, `/chat.css`, `/claire.svg`, `/chime.wav` all return 200.
+- Ask the chat one question on the custom domain and get an answer, not the
+  "could not reach" or "resting" line (the function allows only
+  `lumiere.wintergrowthsystems.com` and wintergrowthsystems.com, not a `pages.dev` URL).
 - `curl -sI` on `/` shows `X-Robots-Tag: noindex`, and `/robots.txt` comes back
   as `text/plain`, not HTML.
 - The launcher appears bottom-right and nothing in the layout covers it —
@@ -156,8 +160,8 @@ be redone by hand every single time.
   bottom-right corner with the launcher. Any future design change that alters
   that bar's height is a launcher-collision risk.
 - **The 4-second nudge fires**: chime, red "1" badge on the launcher, proactive
-  bubble ("Question about treatments or pricing?"), launcher reading "Reply to
-  Elise". It runs **once per browser session** — use a fresh incognito window to
+  bubble ("Question about treatments or pricing?"), launcher reading "Ask
+  Claire". It runs **once per browser session** — use a fresh incognito window to
   test it again, or clear the `lumiere-nudged` key from sessionStorage.
 
 ## Reverting

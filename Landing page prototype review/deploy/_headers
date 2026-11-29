@@ -7,7 +7,13 @@
 /support.js
   Cache-Control: public, max-age=0, must-revalidate
 
-/widget.css
+/chat.js
+  Cache-Control: public, max-age=0, must-revalidate
+
+/chat.css
+  Cache-Control: public, max-age=0, must-revalidate
+
+/claire.svg
   Cache-Control: public, max-age=0, must-revalidate
 
 /elise.svg

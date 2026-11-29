@@ -1,0 +1,219 @@
+/* Lumière's website chat (Winter Growth Systems' own, in place of the Voiceflow widget,
+   2026-11-29). Everything is under #lum-chat so nothing here reaches the page. */
+
+#lum-chat {
+  --lum-green: #2E4B3F;
+  --lum-gold: #B8721E;
+  --lum-paper: #F7F6F3;
+  --lum-line: #E4E1DB;
+  --lum-muted: #6B6862;
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  color: var(--lum-green);
+}
+
+/* The launcher shares the bottom-right corner with the phone-width booking bar (77px plus the
+   safe-area inset, below 860px), so it sits 16px clear of it there. */
+#lum-chat .lum-launch {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 45;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 6px 20px 6px 6px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  /* Green, not the brand gold: white on #B8721E is 3.8:1, under AA for 15px text. */
+  background: var(--lum-green);
+  border: 0;
+  border-radius: 999px;
+  box-shadow: 0 6px 20px rgba(46, 75, 63, .28);
+  cursor: pointer;
+}
+#lum-chat .lum-launch img {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--lum-paper);
+}
+#lum-chat .lum-launch:focus-visible,
+#lum-chat button:focus-visible,
+#lum-chat textarea:focus-visible {
+  outline: 2px solid var(--lum-green);
+  outline-offset: 2px;
+}
+#lum-chat .lum-launch[aria-expanded='true'] { display: none; }
+
+/* Unread badge and the one proactive bubble, shown once a session a few seconds in. */
+#lum-chat .lum-launch.lum-unread::after {
+  content: "1";
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  min-width: 21px;
+  height: 21px;
+  box-sizing: border-box;
+  padding: 0 5px;
+  border-radius: 999px;
+  border: 2px solid var(--lum-paper);
+  background: #D93025;
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 17px;
+  text-align: center;
+}
+#lum-chat .lum-bubble {
+  position: fixed;
+  right: 20px;
+  bottom: 86px;
+  z-index: 45;
+  max-width: 260px;
+  margin: 0;
+  padding: 12px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  background: #fff;
+  border: 1px solid var(--lum-line);
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(46, 75, 63, .15);
+  cursor: pointer;
+}
+
+#lum-chat .lum-panel {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  z-index: 46;
+  display: flex;
+  flex-direction: column;
+  width: min(380px, calc(100vw - 24px));
+  height: min(560px, calc(100dvh - 40px));
+  overflow: hidden;
+  background: var(--lum-paper);
+  border: 1px solid var(--lum-line);
+  border-radius: 14px;
+  box-shadow: 0 24px 60px -20px rgba(46, 75, 63, .45);
+}
+#lum-chat .lum-panel[hidden] { display: none; }
+#lum-chat .lum-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 8px 10px 14px;
+  color: var(--lum-paper);
+  background: var(--lum-green);
+}
+#lum-chat .lum-head img {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--lum-paper);
+}
+#lum-chat .lum-head p { flex: 1; margin: 0; font-size: 15px; font-weight: 600; line-height: 1.25; }
+#lum-chat .lum-head span { display: block; font-size: 12.5px; font-weight: 400; opacity: .85; }
+#lum-chat .lum-close {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#lum-chat .lum-log {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+}
+#lum-chat .lum-msg {
+  max-width: 85%;
+  margin: 0;
+  padding: 10px 13px;
+  font-size: 15px;
+  line-height: 1.5;
+  border-radius: 12px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#lum-chat .lum-them { align-self: flex-start; background: #fff; border: 1px solid var(--lum-line); }
+#lum-chat .lum-me { align-self: flex-end; color: #fff; background: var(--lum-green); }
+#lum-chat .lum-msg a { color: inherit; text-decoration: underline; text-underline-offset: 2px; }
+#lum-chat .lum-typing { color: var(--lum-muted); font-style: italic; }
+#lum-chat .lum-compose {
+  display: flex;
+  gap: 8px;
+  align-items: flex-end;
+  padding: 10px;
+  border-top: 1px solid var(--lum-line);
+  background: #fff;
+}
+#lum-chat textarea {
+  flex: 1;
+  box-sizing: border-box;
+  height: 44px;
+  min-height: 44px;
+  max-height: 128px;
+  resize: none;
+  padding: 10px 12px;
+  font: inherit;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--lum-green);
+  background: #fff;
+  border: 1px solid #D9D6D0;
+  border-radius: 8px;
+}
+#lum-chat textarea[aria-invalid='true'] { border-color: var(--lum-gold); }
+#lum-chat .lum-send {
+  min-height: 44px;
+  padding: 0 16px;
+  font: inherit;
+  font-size: 15px;
+  font-weight: 600;
+  color: #fff;
+  background: var(--lum-green);
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+}
+#lum-chat .lum-send:disabled { cursor: progress; opacity: .8; }
+#lum-chat .lum-note { margin: 0; padding: 0 12px 10px; font-size: 12.5px; color: var(--lum-muted); background: #fff; }
+#lum-chat .lum-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (max-width: 860px) {
+  #lum-chat .lum-launch { bottom: calc(93px + env(safe-area-inset-bottom)); }
+  #lum-chat .lum-bubble { bottom: calc(159px + env(safe-area-inset-bottom)); }
+}
+@media (max-width: 480px) {
+  #lum-chat .lum-panel {
+    right: 8px;
+    left: 8px;
+    bottom: 8px;
+    width: auto;
+    height: calc(100dvh - 16px);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  #lum-chat .lum-launch { transition: transform .2s ease; }
+  #lum-chat .lum-launch:hover { transform: translateY(-2px); }
+}
